@@ -593,6 +593,7 @@
     let capturedPreviewUrl = null;
     let cameraDevices = [];
     let selectedCameraId = "";
+    const mobilePhotoFit = window.matchMedia("(max-width: 760px)");
     const slotAreas = [
       { x: 99, y: 310, width: 253, height: 340, radius: 25 },
       { x: 528, y: 310, width: 244, height: 343, radius: 25 },
@@ -814,6 +815,20 @@
       context.clip();
 
       const coverScale = Math.max(area.width / photo.width, area.height / photo.height);
+      if (mobilePhotoFit.matches) {
+        const width = photo.width * coverScale;
+        const height = photo.height * coverScale;
+        context.drawImage(
+          photo,
+          area.x + (area.width - width) / 2,
+          area.y + (area.height - height) / 2,
+          width,
+          height
+        );
+        context.restore();
+        return;
+      }
+
       const backgroundWidth = photo.width * coverScale * 1.12;
       const backgroundHeight = photo.height * coverScale * 1.12;
       context.filter = "blur(14px) brightness(0.72)";
@@ -876,6 +891,8 @@
         setHint("Foto diproses di perangkatmu. Tidak ada yang diunggah.", false);
       }, "image/png");
     }
+
+    mobilePhotoFit.addEventListener("change", render);
 
     function addSlot(index) {
       const input = document.createElement("input");
