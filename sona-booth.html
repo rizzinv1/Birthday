@@ -813,7 +813,20 @@
       roundedRectPath(area.x, area.y, area.width, area.height, area.radius);
       context.clip();
 
-      const scale = Math.max(area.width / photo.width, area.height / photo.height);
+      const coverScale = Math.max(area.width / photo.width, area.height / photo.height);
+      const backgroundWidth = photo.width * coverScale * 1.12;
+      const backgroundHeight = photo.height * coverScale * 1.12;
+      context.filter = "blur(14px) brightness(0.72)";
+      context.drawImage(
+        photo,
+        area.x + (area.width - backgroundWidth) / 2,
+        area.y + (area.height - backgroundHeight) / 2,
+        backgroundWidth,
+        backgroundHeight
+      );
+
+      context.filter = "none";
+      const scale = Math.min(area.width / photo.width, area.height / photo.height);
       const width = photo.width * scale;
       const height = photo.height * scale;
       context.drawImage(
